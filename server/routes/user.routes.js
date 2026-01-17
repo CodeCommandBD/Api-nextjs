@@ -10,6 +10,7 @@ const {
 const passport = require("passport");
 const userModel = require("../models/user.models");
 
+const upload = require("../middleware/upload.middleware");
 const router = require("express").Router();
 
 // Public routes
@@ -20,43 +21,60 @@ router.post("/login", login);
 router.get(
   "/profile",
   passport.authenticate("jwt", { session: false }),
-  profile
+  profile,
 );
 
 router.put(
   "/profile",
   passport.authenticate("jwt", { session: false }),
-  updateProfile
+  upload.single("profilePicture"),
+  updateProfile,
 );
 
 router.patch(
   "/email",
   passport.authenticate("jwt", { session: false }),
-  updateEmail
+  updateEmail,
 );
 
 router.patch(
   "/password",
   passport.authenticate("jwt", { session: false }),
-  updatePassword
+  updatePassword,
 );
 
 router.delete(
   "/account",
   passport.authenticate("jwt", { session: false }),
-  deleteAccount
+  deleteAccount,
 );
 
-// Get all users
+// Get all users with pagination
 router.get(
   "/all",
   passport.authenticate("jwt", { session: false }),
   async (req, res) => {
     try {
-      const users = await userModel.find().select("-password");
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+      const skip = (page - 1) * limit;
+
+      const totalUsers = await userModel.countDocuments();
+      const users = await userModel
+        .find()
+        .select("-password")
+        .skip(skip)
+        .limit(limit);
+
       res.status(200).send({
         status: true,
         users,
+        pagination: {
+          currentPage: page,
+          totalPages: Math.ceil(totalUsers / limit),
+          totalUsers,
+          limit,
+        },
       });
     } catch (error) {
       console.error("Get all users error:", error);
@@ -65,7 +83,7 @@ router.get(
         message: "Failed to fetch users",
       });
     }
-  }
+  },
 );
 
 // Get user by ID
@@ -94,7 +112,7 @@ router.get(
         message: "Failed to fetch user",
       });
     }
-  }
+  },
 );
 
 module.exports = router;

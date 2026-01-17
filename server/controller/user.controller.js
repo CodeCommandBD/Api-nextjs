@@ -187,6 +187,7 @@ const profile = (req, res) => {
         id: req.user._id,
         username: req.user.username,
         email: req.user.email,
+        profilePicture: req.user.profilePicture,
       },
     });
   } catch (error) {
@@ -262,6 +263,10 @@ const updateProfile = async (req, res) => {
     const updateData = {};
     if (username) updateData.username = username;
     if (email) updateData.email = email;
+    if (req.file) {
+      // Normalize path separators to forward slashes for URLs
+      updateData.profilePicture = req.file.path.replace(/\\/g, "/");
+    }
 
     const updatedUser = await userModel.findByIdAndUpdate(userId, updateData, {
       new: true,
@@ -274,6 +279,7 @@ const updateProfile = async (req, res) => {
         id: updatedUser._id,
         username: updatedUser.username,
         email: updatedUser.email,
+        profilePicture: updatedUser.profilePicture,
       },
     });
   } catch (error) {

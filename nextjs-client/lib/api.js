@@ -24,7 +24,12 @@ export const getProfile = async () => {
 };
 
 export const updateProfile = async (profileData) => {
-  const response = await axios.put("/users/profile", profileData);
+  const isFormData = profileData instanceof FormData;
+  const config = isFormData
+    ? { headers: { "Content-Type": "multipart/form-data" } }
+    : {};
+
+  const response = await axios.put("/users/profile", profileData, config);
   return response.data;
 };
 
@@ -44,8 +49,8 @@ export const deleteAccount = async (passwordData) => {
 // USERS API CALLS
 // ============================================
 
-export const getAllUsers = async () => {
-  const response = await axios.get("/users/all");
+export const getAllUsers = async (page = 1, limit = 10) => {
+  const response = await axios.get(`/users/all?page=${page}&limit=${limit}`);
   return response.data;
 };
 

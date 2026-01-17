@@ -12,6 +12,7 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use("/users", userRoutes);
+app.use("/uploads", express.static("uploads"));
 app.use(passport.initialize());
 
 // server error handler

@@ -8,6 +8,7 @@ import UpdateProfile from "@/components/UpdateProfile";
 import ChangePassword from "@/components/ChangePassword";
 import DeleteAccount from "@/components/DeleteAccount";
 import { useProfile } from "@/hooks/useProfile";
+import { getImageUrl } from "@/lib/utils";
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("view");
@@ -93,6 +94,15 @@ const Profile = () => {
           {activeTab === "view" && (
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-6">Profile</h1>
+              <div className="flex flex-col items-center mb-6">
+                <div className="relative w-32 h-32 mb-4">
+                  <img
+                    src={getImageUrl(user.profilePicture)}
+                    alt="Profile"
+                    className="w-full h-full rounded-full object-cover border-4 border-white shadow-lg"
+                  />
+                </div>
+              </div>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">

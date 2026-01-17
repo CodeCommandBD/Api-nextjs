@@ -16,25 +16,40 @@ export const useUpdateProfile = () => {
 
     // ✨ Optimistic Update - UI instantly update হবে
     onMutate: async (newProfileData) => {
-      // 1. Cancel any outgoing refetches (যাতে optimistic update overwrite না হয়)
+      // 1. Cancel any outgoing refetches
       await queryClient.cancelQueries({ queryKey: ["profile"] });
 
-      // 2. Snapshot the previous value (rollback এর জন্য)
+      // 2. Snapshot the previous value
       const previousProfile = queryClient.getQueryData(["profile"]);
 
       // 3. Optimistically update to the new value
       queryClient.setQueryData(["profile"], (old) => {
         if (!old) return old;
+
+        // Handle both JSON and FormData
+        let changes = {};
+        if (newProfileData instanceof FormData) {
+          // Extract text fields from FormData for optimistic update
+          newProfileData.forEach((value, key) => {
+            // Skip file objects for optimistic update as we don't have the URL
+            if (typeof value === "string") {
+              changes[key] = value;
+            }
+          });
+        } else {
+          changes = newProfileData;
+        }
+
         return {
           ...old,
           user: {
             ...old.user,
-            ...newProfileData, // নতুন data দিয়ে update
+            ...changes,
           },
         };
       });
 
-      // 4. Return context with previous value (rollback এর জন্য)
+      // 4. Return context with previous value
       return { previousProfile };
     },
 
